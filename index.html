@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>テトゥン語 頻出100語 間隔反復マスター (1→3→7→21日)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            timor: {
+              gold: '#F59E0B',
+              red: '#DC2626',
+              dark: '#0F172A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <!-- Timor-Leste inspired emblem -->
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-red-600 to-slate-900 flex items-center justify-center shadow-inner border border-amber-300/30 shrink-0">
+          <span class="text-white font-extrabold text-sm tracking-tighter">TL</span>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">テトゥン語 頻出100語 SRS</h1>
+          <p class="text-[11px] text-slate-300">1日 → 3日 → 7日 → 21日 間隔反復記憶トレーナー</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/70 text-xs sm:text-sm">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-3 py-1.5 rounded-lg font-medium transition bg-amber-500 text-slate-950 shadow-sm">
+          学習ホーム
+        </button>
+        <button onclick="switchTab('list')" id="nav-list" class="nav-btn px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition">
+          全100語一覧
+        </button>
+        <button onclick="switchTab('data')" id="nav-data" class="nav-btn px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition">
+          データ管理
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== VIEW 1: HOME / DASHBOARD ==================== -->
+    <section id="view-home" class="space-y-6 fade-in">
+
+      <!-- Date & Quick Status Banner -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <span>基準学習日</span>
+            <span id="sim-badge" class="hidden px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold">テスト日付シミュレーション中</span>
+          </div>
+          <div id="display-today" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">2026年12月14日 (月)</div>
+        </div>
+        <div class="flex items-center gap-4 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200/70">
+          <div class="text-center">
+            <div class="text-[11px] text-slate-500 font-medium">本日の復習待ち</div>
+            <div id="stat-due-count" class="text-xl font-extrabold text-red-600">0<span class="text-xs font-normal text-slate-500 ml-0.5">語</span></div>
+          </div>
+          <div class="h-8 w-px bg-slate-200"></div>
+          <div class="text-center">
+            <div class="text-[11px] text-slate-500 font-medium">未着手の新規</div>
+            <div id="stat-new-count" class="text-xl font-extrabold text-slate-700">100<span class="text-xs font-normal text-slate-500 ml-0.5">語</span></div>
+          </div>
+          <div class="h-8 w-px bg-slate-200"></div>
+          <div class="text-center">
+            <div class="text-[11px] text-slate-500 font-medium">上がり(習得済)</div>
+            <div id="stat-mastered-count" class="text-xl font-extrabold text-emerald-600">0<span class="text-xs font-normal text-slate-500 ml-0.5">語</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Session Configuration Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-6 bg-amber-500 rounded-full inline-block"></span>
+            今日のトレーニング設定
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            復習期限（1日・3日・7日・21日）が来た単語を最優先で出題し、空き枠に未学習の頻出単語を補充します。
+          </p>
+        </div>
+
+        <!-- Step 1: Select N (1 to 10) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="session-n-slider" class="text-sm font-bold text-slate-800">
+              1回の出題単語数 ($N$)
+            </label>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="adjustN(-1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg flex items-center justify-center transition active:scale-95">−</button>
+              <span id="session-n-display" class="w-12 text-center text-2xl font-extrabold text-amber-600">10</span>
+              <button type="button" onclick="adjustN(1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg flex items-center justify-center transition active:scale-95">＋</button>
+              <span class="text-xs text-slate-500 font-medium">語 / 回</span>
+            </div>
+          </div>
+          <input id="session-n-slider" type="range" min="1" max="10" value="10" oninput="updateN(this.value)"
+            class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500" />
+          <div class="flex justify-between text-[11px] text-slate-400 px-1">
+            <span>1語 (サクッと)</span>
+            <span>5語 (標準)</span>
+            <span>10語 (最大)</span>
+          </div>
+        </div>
+
+        <!-- Step 2: Select Quiz Variation Mode -->
+        <div class="space-y-2.5">
+          <label class="block text-sm font-bold text-slate-800">出題形式バリエーション</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="mode-selector-grid">
+            <label class="cursor-pointer">
+              <input type="radio" name="quiz-mode" value="auto" checked class="peer sr-only" onchange="updateModePreview()">
+              <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/50 hover:bg-slate-50 transition">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm text-slate-900">ステージ連動オート</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">おすすめ</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">段階に応じて「4択→逆4択→例文穴埋め→スペル入力」へ自動進化</p>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="quiz-mode" value="tetun_to_ja" class="peer sr-only" onchange="updateModePreview()">
+              <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/50 hover:bg-slate-50 transition">
+                <div class="font-bold text-sm text-slate-900">テトゥン語 → 日本語（4択）</div>
+                <p class="text-xs text-slate-500 mt-1">テトゥン語の綴りを見て、正しい日本語の意味を選択</p>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="quiz-mode" value="ja_to_tetun" class="peer sr-only" onchange="updateModePreview()">
+              <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/50 hover:bg-slate-50 transition">
+                <div class="font-bold text-sm text-slate-900">日本語 → テトゥン語（4択）</div>
+                <p class="text-xs text-slate-500 mt-1">日本語の意味に対応するテトゥン語を選択</p>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="quiz-mode" value="cloze" class="peer sr-only" onchange="updateModePreview()">
+              <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/50 hover:bg-slate-50 transition">
+                <div class="font-bold text-sm text-slate-900">例文穴埋め（文脈4択）</div>
+                <p class="text-xs text-slate-500 mt-1">実際のテトゥン語例文の空欄に入る適切な単語を選択</p>
+              </div>
+            </label>
+
+            <label class="cursor-pointer sm:col-span-2">
+              <input type="radio" name="quiz-mode" value="typing" class="peer sr-only" onchange="updateModePreview()">
+              <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/50 hover:bg-slate-50 transition">
+                <div class="font-bold text-sm text-slate-900">スペル入力（タイピング）</div>
+                <p class="text-xs text-slate-500 mt-1">選択肢なしでテトゥン語の綴りを直接入力（アポストロフィ省略も柔軟判定）</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Queue Preview & Start CTA -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-center sm:text-left">
+            <div class="text-xs text-amber-300 font-semibold">今回の出題内訳プレビュー</div>
+            <div id="queue-breakdown-text" class="text-sm sm:text-base font-bold mt-0.5">
+              復習対象: 0語 ＋ 新規単語: 10語 ＝ 計 10問
+            </div>
+          </div>
+          <button id="start-quiz-btn" onclick="startQuizSession()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-base shadow-lg shadow-amber-500/20 transition transform active:scale-95 flex items-center justify-center gap-2">
+            <span>クイズを開始する</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- SRS Mastery Progress Breakdown Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900">100語の記憶定着ステージ分布</h3>
+          <span id="overall-mastery-pct" class="text-sm font-extrabold text-emerald-600">達成率 0%</span>
+        </div>
+
+        <!-- Stacked Horizontal Progress Bar -->
+        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex shadow-inner" id="stage-progress-bar">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Stage Legend Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1" id="stage-cards-grid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- SRS Rule Reference Box -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 text-xs text-slate-600 leading-relaxed">
+          <span class="font-bold text-slate-800">間隔反復ルール：</span>
+          初正解で <span class="font-semibold text-slate-900">1日後</span> → 正解で <span class="font-semibold text-slate-900">3日後</span> → 正解で <span class="font-semibold text-slate-900">7日後</span> → 正解で <span class="font-semibold text-slate-900">21日後</span> → 正解で <span class="font-bold text-emerald-700">「上がり（習得完了）」</span>。途中で間違えるとステージ0（1日後復習）に戻ります。
+        </div>
+      </div>
+
+      <!-- Developer / Simulation Accordion (for testing 1->3->7->21 day intervals immediately) -->
+      <details class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <summary class="px-5 py-3.5 text-xs font-bold text-slate-500 cursor-pointer hover:bg-slate-50 flex items-center justify-between select-none">
+          <span>⚙️ 開発・テスト用設定（日付シミュレーションで1日・3日・7日・21日後の動作を即座に確認）</span>
+          <span class="text-slate-400">▼</span>
+        </summary>
+        <div class="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/70 space-y-3 text-xs">
+          <p class="text-slate-600">
+            実際に1日・3日・7日・21日待たなくても、アプリ内の「今日の日付」を未来へ進めて復習の出題動作をテストできます。
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="shiftSimulatedDays(0)" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-slate-700">現実の今日に戻す</button>
+            <button onclick="shiftSimulatedDays(1)" class="px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 font-semibold text-indigo-700">+1日進める</button>
+            <button onclick="shiftSimulatedDays(3)" class="px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 font-semibold text-indigo-700">+3日進める</button>
+            <button onclick="shiftSimulatedDays(7)" class="px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 font-semibold text-indigo-700">+7日進める</button>
+            <button onclick="shiftSimulatedDays(21)" class="px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 font-semibold text-indigo-700">+21日進める</button>
+          </div>
+          <div class="text-slate-500">現在のオフセット日数: <strong id="sim-offset-label" class="text-slate-800">0日</strong></div>
+        </div>
+      </details>
+
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE QUIZ SESSION ==================== -->
+    <section id="view-quiz" class="hidden space-y-5 fade-in">
+      <!-- Top Quiz Progress Bar -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <button onclick="abortQuizSession()" class="text-slate-500 hover:text-slate-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-slate-100 transition">
+            ✕ 中断してホームへ
+          </button>
+          <span id="quiz-progress-label" class="text-slate-800 text-sm">問題 1 / 10</span>
+          <span id="quiz-score-pill" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">正解: 0</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
+        <!-- Metadata Badges -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-rank-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">#1 (出現数: 760)</span>
+            <span id="q-stage-badge" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">新規単語</span>
+            <span id="q-type-badge" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold">テトゥン語 → 日本語</span>
+          </div>
+          <button type="button" onclick="speakCurrentWord()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition active:scale-95" title="発音を聞く">
+            <span>🔊</span>
+            <span>発音を聞く</span>
+          </button>
+        </div>
+
+        <!-- Prompt Area -->
+        <div class="text-center py-4 sm:py-6 space-y-3 bg-slate-50/80 rounded-2xl px-4 border border-slate-100">
+          <p id="q-instruction" class="text-xs sm:text-sm font-semibold text-slate-500">次のテトゥン語の意味を選んでください</p>
+          <div id="q-main-prompt" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight break-words">
+            ne'e
+          </div>
+          <p id="q-sub-prompt" class="text-sm sm:text-base text-slate-600 hidden"></p>
+        </div>
+
+        <!-- Answer Area: 4-Choice Options -->
+        <div id="q-choices-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Buttons injected by JS -->
+        </div>
+
+        <!-- Answer Area: Typing Input -->
+        <div id="q-typing-container" class="hidden space-y-3 max-w-md mx-auto">
+          <div class="relative">
+            <input type="text" id="q-typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+              placeholder="テトゥン語のスペルを入力..."
+              class="w-full px-4 py-3.5 text-lg font-bold text-center rounded-xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none transition" />
+          </div>
+          <div class="flex items-center justify-center gap-1.5 text-xs text-slate-500">
+            <span>特殊文字補助：</span>
+            <button type="button" onclick="insertChar('\'')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono font-bold text-slate-800">'</button>
+            <button type="button" onclick="insertChar('á')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono font-bold text-slate-800">á</button>
+            <button type="button" onclick="insertChar('é')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono font-bold text-slate-800">é</button>
+            <button type="button" onclick="insertChar('í')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono font-bold text-slate-800">í</button>
+            <button type="button" onclick="insertChar('ó')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono font-bold text-slate-800">ó</button>
+            <button type="button" onclick="insertChar('ú')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono font-bold text-slate-800">ú</button>
+          </div>
+          <button type="button" id="q-typing-submit" onclick="submitTypingAnswer()" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow transition">
+            回答を確定する (Enter)
+          </button>
+        </div>
+
+        <!-- Immediate Feedback & Example Sentence Panel -->
+        <div id="q-feedback-panel" class="hidden rounded-2xl p-5 border-2 space-y-4 fade-in">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div id="fb-status-title" class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+                <!-- 正解！ or 不正解… -->
+              </div>
+              <p id="fb-schedule-msg" class="text-xs sm:text-sm font-semibold mt-1"></p>
+            </div>
+            <button type="button" onclick="speakExampleSentence()" class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 shrink-0 shadow-sm">
+              <span>🔊</span>
+              <span>例文音声</span>
+            </button>
+          </div>
+
+          <div class="bg-white/90 rounded-xl p-4 border border-slate-200/80 space-y-2">
+            <div class="flex flex-wrap items-baseline gap-2">
+              <span id="fb-tetun-word" class="text-xl font-extrabold text-slate-900"></span>
+              <span class="text-slate-400">＝</span>
+              <span id="fb-ja-meaning" class="text-base font-bold text-amber-700"></span>
+            </div>
+            <div class="pt-2 border-t border-slate-100 space-y-1">
+              <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">実用例文</div>
+              <p id="fb-ex-tetun" class="text-sm sm:text-base font-bold text-slate-800"></p>
+              <p id="fb-ex-ja" class="text-xs sm:text-sm text-slate-600"></p>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="q-next-btn" onclick="nextQuestion()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
+              <span>次の問題へ</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SESSION SUMMARY ==================== -->
+    <section id="view-summary" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 text-center space-y-5">
+        <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-3xl shadow-inner">
+          🎉
+        </div>
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">本日のセッション完了！</h2>
+          <p id="sum-subtitle" class="text-sm text-slate-500 mt-1">お疲れさまでした。学習履歴は自動的に保存されました。</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+            <div class="text-xs text-slate-500">出題数</div>
+            <div id="sum-total" class="text-2xl font-extrabold text-slate-900 mt-0.5">10</div>
+          </div>
+          <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-200/70">
+            <div class="text-xs text-emerald-700">正解</div>
+            <div id="sum-correct" class="text-2xl font-extrabold text-emerald-600 mt-0.5">8</div>
+          </div>
+          <div class="bg-rose-50 p-3.5 rounded-xl border border-rose-200/70">
+            <div class="text-xs text-rose-700">要復習(明日)</div>
+            <div id="sum-wrong" class="text-2xl font-extrabold text-rose-600 mt-0.5">2</div>
+          </div>
+        </div>
+
+        <!-- Detailed Session Results List -->
+        <div class="text-left space-y-2 pt-2">
+          <h3 class="text-sm font-bold text-slate-800">今回の結果と次回スケジュール</h3>
+          <div id="sum-results-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button onclick="switchTab('home')" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-base shadow transition">
+            ホーム画面へ戻る
+          </button>
+          <button onclick="startQuizSession()" id="sum-continue-btn" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+            続けて次のセットを解く
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ALL 100 WORDS LIST ==================== -->
+    <section id="view-list" class="hidden space-y-4 fade-in">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">頻出テトゥン語 トップ100 一覧</h2>
+            <p class="text-xs text-slate-500">出現頻度順・現在の記憶ステージ・次回出題予定日を確認できます。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="list-search" oninput="renderWordList()" placeholder="単語・意味で検索..."
+              class="px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:border-amber-500 focus:outline-none w-full sm:w-48" />
+            <select id="list-stage-filter" onchange="renderWordList()"
+              class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:border-amber-500 focus:outline-none w-full sm:w-auto">
+              <option value="all">すべてのステージ</option>
+              <option value="unstarted">未学習 (新規)</option>
+              <option value="due">本日復習対象</option>
+              <option value="s0">ステージ0 (毎日/誤答後)</option>
+              <option value="s1">ステージ1 (1日後)</option>
+              <option value="s2">ステージ2 (3日後)</option>
+              <option value="s3">ステージ3 (7日後)</option>
+              <option value="s4">ステージ4 (21日後)</option>
+              <option value="s5">ステージ5 (上がり/習得済)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <th class="py-3 px-3 font-bold">順位</th>
+                <th class="py-3 px-3 font-bold">テトゥン語</th>
+                <th class="py-3 px-3 font-bold">日本語訳</th>
+                <th class="py-3 px-3 font-bold hidden md:table-cell">出現数</th>
+                <th class="py-3 px-3 font-bold">現在の状態</th>
+                <th class="py-3 px-3 font-bold hidden sm:table-cell">次回出題日</th>
+                <th class="py-3 px-3 font-bold text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="word-table-body" class="divide-y divide-slate-100">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: DATA BACKUP & PORTABILITY ==================== -->
+    <section id="view-data" class="hidden space-y-5 fade-in">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">学習データの保存・バックアップ・引き継ぎ</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            学習履歴はこのブラウザ（LocalStorage）に自動保存されます。パソコン・iPad・スマホ間で進捗を移行したい場合や、長期間のバックアップにはJSON書き出しをご利用ください。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Export JSON -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+            <h3 class="font-bold text-sm text-slate-900">1. バックアップを保存（書き出し）</h3>
+            <p class="text-xs text-slate-600">現在の全100語のステージ・次回出題日・正誤履歴をファイルまたはテキストで保存します。</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportProgressJSON()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
+                JSONファイルをダウンロード
+              </button>
+              <button onclick="copyProgressJSON()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition">
+                クリップボードにコピー
+              </button>
+            </div>
+          </div>
+
+          <!-- Import JSON -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+            <h3 class="font-bold text-sm text-slate-900">2. バックアップから復元（読み込み）</h3>
+            <p class="text-xs text-slate-600">保存したJSONファイルを選択すると、別の端末の学習状態を引き継げます。</p>
+            <div>
+              <label class="inline-block px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer shadow-sm transition">
+                <span>JSONファイルを選択して復元</span>
+                <input type="file" accept=".json" onchange="importProgressJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- CSV Export -->
+        <div class="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">CSV形式で学習レポートを出力</h3>
+            <p class="text-xs text-slate-500">ExcelやGoogleスプレッドシートで開ける形式で現在の習得状況を出力します。</p>
+          </div>
+          <button onclick="exportProgressCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0 transition">
+            CSVをダウンロード
+          </button>
+        </div>
+
+        <!-- Danger Zone: Reset All -->
+        <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm text-rose-700">学習履歴の初期化</h3>
+            <p class="text-xs text-slate-500">全100語のステージと出題履歴をリセットし、最初の状態に戻します。</p>
+          </div>
+          <div id="reset-confirm-wrapper">
+            <button onclick="requestResetAll()" class="px-4 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold transition">
+              全データをリセット
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE TOP 100 TETUN VOCABULARY DATASET (From User's CSV)
+    // =========================================================================
+    const VOCAB_DATA = [
+      { id: 1, tetun: "ne'e", ja: "この／これ", count: 760, exTetun: "Livru ne'e di'ak tebes.", exJa: "この本はとても良いです。" },
+      { id: 2, tetun: "iha", ja: "〜に／〜で／ある", count: 733, exTetun: "Ha'u hela iha Dili.", exJa: "私はディリに住んでいます。" },
+      { id: 3, tetun: "ita", ja: "私たち（聴衆を含む）", count: 716, exTetun: "Ita hotu tenke estuda hamutuk.", exJa: "私たち全員が一緒に勉強しなければなりません。" },
+      { id: 4, tetun: "ba", ja: "〜へ／〜のために", count: 552, exTetun: "Ohin dadeer ha'u bá merkadu.", exJa: "今朝、私は市場へ行きます。" },
+      { id: 5, tetun: "sira", ja: "彼ら／〜たち（複数標識）", count: 546, exTetun: "Estudante sira lee livru iha biblioteka.", exJa: "学生たちは図書館で本を読んでいます。" },
+      { id: 6, tetun: "nia", ja: "彼・彼女の／その", count: 494, exTetun: "Nia servisu iha universidade.", exJa: "彼（彼女）は大学で働いています。" },
+      { id: 7, tetun: "ne'ebé", ja: "〜するところの（関係代名詞）", count: 431, exTetun: "Ema ne'ebé ko'alia Tetun barak.", exJa: "テトゥン語を話す人は多いです。" },
+      { id: 8, tetun: "ha'u", ja: "私", count: 408, exTetun: "Ha'u hakarak aprende lian Tetun.", exJa: "私はテトゥン語を学びたいです。" },
+      { id: 9, tetun: "atu", ja: "〜するために／〜しようと", count: 348, exTetun: "Ami mai atu ajuda ita-boot.", exJa: "私たちはあなたを手伝うために来ました。" },
+      { id: 10, tetun: "ai", ja: "人工知能（AI）／木", count: 313, exTetun: "Agora ema barak uza ai iha servisu.", exJa: "今や多くの人が仕事でAIを使っています。" },
+      { id: 11, tetun: "bele", ja: "できる", count: 292, exTetun: "Ita bele ko'alia neineik uitoan?", exJa: "もう少しゆっくり話していただけますか？" },
+      { id: 12, tetun: "ida", ja: "1／ひとつの／ある", count: 284, exTetun: "Ha'u iha pergunta ida ba profesor.", exJa: "教授に質問がひとつあります。" },
+      { id: 13, tetun: "halo", ja: "する／作る", count: 279, exTetun: "Nia halo peskiza kona-ba edukasaun.", exJa: "彼（彼女）は教育についての研究をしています。" },
+      { id: 14, tetun: "mak", ja: "〜こそ／〜である（焦点標識）", count: 272, exTetun: "Sé mak hakerek livru ida-ne'e?", exJa: "誰がこの本を書いたのですか？" },
+      { id: 15, tetun: "no", ja: "そして／〜と", count: 259, exTetun: "Ami estuda siénsia no teknolojia.", exJa: "私たちは科学と技術を学んでいます。" },
+      { id: 16, tetun: "hanesan", ja: "〜のように／例えば", count: 253, exTetun: "Nia ko'alia Tetun hanesan ema Timor.", exJa: "彼（彼女）は東ティモール人のようにテトゥン語を話します。" },
+      { id: 17, tetun: "la", ja: "〜ない（否定）", count: 192, exTetun: "Ohin ha'u la bá servisu.", exJa: "今日、私は仕事に行きません。" },
+      { id: 18, tetun: "de'it", ja: "ただ〜だけ", count: 174, exTetun: "Ha'u hemu bee de'it.", exJa: "私は水だけを飲みます。" },
+      { id: 19, tetun: "ka", ja: "または／〜ですか", count: 173, exTetun: "Ita hakarak kafé ka xá?", exJa: "コーヒーとお茶のどちらが良いですか？" },
+      { id: 20, tetun: "husi", ja: "〜から／〜による", count: 165, exTetun: "Kolega ne'e mai husi Japaun.", exJa: "この友人は日本から来ました。" },
+      { id: 21, tetun: "tenke", ja: "〜しなければならない", count: 163, exTetun: "Ita tenke respeita ema hotu.", exJa: "私たちはすべての人を尊重しなければなりません。" },
+      { id: 22, tetun: "maibé", ja: "しかし", count: 157, exTetun: "Lian Tetun fasil, maibé presiza pratika.", exJa: "テトゥン語は簡単ですが、練習が必要です。" },
+      { id: 23, tetun: "ho", ja: "〜と／〜を用いて", count: 149, exTetun: "Ha'u bá eskola ho ha'u-nia kolega.", exJa: "私は私の友人と学校へ行きます。" },
+      { id: 24, tetun: "tanba", ja: "なぜなら", count: 145, exTetun: "Nia kontente tanba hetan servisu foun.", exJa: "新しい仕事を得たので彼（彼女）は喜んでいます。" },
+      { id: 25, tetun: "mai", ja: "来る", count: 129, exTetun: "Favor ida mai tuur iha ne'e.", exJa: "どうぞこちらに来て座ってください。" },
+      { id: 26, tetun: "ami", ja: "私たち（聞き手を含まない）", count: 118, exTetun: "Ami husi Japaun mai Timor-Leste.", exJa: "私たちは日本から東ティモールに来ました。" },
+      { id: 27, tetun: "dadus", ja: "データ", count: 115, exTetun: "Ami halibur dadus ba peskiza ne'e.", exJa: "私たちはこの研究のためにデータを集めています。" },
+      { id: 28, tetun: "agora", ja: "今", count: 113, exTetun: "Agora ita bele hahú aula.", exJa: "今、授業を始めることができます。" },
+      { id: 29, tetun: "ida-ne'e", ja: "これ／このこと", count: 111, exTetun: "Problema ida-ne'e importante tebes.", exJa: "この問題はとても重要です。" },
+      { id: 30, tetun: "mós", ja: "〜もまた", count: 108, exTetun: "Ha'u mós hakarak bá Baucau.", exJa: "私もバウカウへ行きたいです。" },
+      { id: 31, tetun: "sistema", ja: "システム", count: 107, exTetun: "Sistema informátika foun di'ak liu.", exJa: "新しい情報システムはより優れています。" },
+      { id: 32, tetun: "entaun", ja: "それで／したがって", count: 106, exTetun: "Udan boot, entaun ami hela iha uma.", exJa: "大雨なので、私たちは家にいます。" },
+      { id: 33, tetun: "hotu", ja: "すべて／終わる", count: 105, exTetun: "Servisu ohin nian hotu ona.", exJa: "今日の仕事はすべて終わりました。" },
+      { id: 34, tetun: "estudante", ja: "学生", count: 100, exTetun: "Estudante sira rona profesor nia esplikasaun.", exJa: "学生たちは教授の説明を聞いています。" },
+      { id: 35, tetun: "saída", ja: "何", count: 96, exTetun: "Ita-boot nia naran saída?", exJa: "あなたのお名前は何ですか？" },
+      { id: 36, tetun: "di'ak", ja: "良い／良好な", count: 95, exTetun: "Bon dia, ita-boot di'ak ka lae?", exJa: "おはようございます、お元気ですか？" },
+      { id: 37, tetun: "tempu", ja: "時間／時期", count: 95, exTetun: "Agora la iha tempu atu halimar.", exJa: "今は遊ぶ時間がありません。" },
+      { id: 38, tetun: "oinsá", ja: "どのように", count: 91, exTetun: "Oinsá ita bele rezolve problema ne'e?", exJa: "どのようにすればこの問題を解決できますか？" },
+      { id: 39, tetun: "lae", ja: "いいえ", count: 91, exTetun: "Lae, ha'u seidauk hatene ida-ne'e.", exJa: "いいえ、私はまだそれを知りません。" },
+      { id: 40, tetun: "ona", ja: "すでに／もう（完了）", count: 88, exTetun: "Ha'u han etu ona.", exJa: "私はもうご飯を食べました。" },
+      { id: 41, tetun: "hodi", ja: "〜によって／〜を使って", count: 83, exTetun: "Nia hakerek surat hodi lapizeira.", exJa: "彼（彼女）はペンを使って手紙を書きます。" },
+      { id: 42, tetun: "uza", ja: "使う／利用する", count: 82, exTetun: "Ita uza komputadór loron-loron.", exJa: "私たちは毎日コンピューターを使います。" },
+      { id: 43, tetun: "servisu", ja: "仕事／働く", count: 79, exTetun: "Nia servisu maka'as iha Ministériu.", exJa: "彼（彼女）は省庁で一生懸命働いています。" },
+      { id: 44, tetun: "estrada", ja: "道路", count: 79, exTetun: "Estrada bá foho di'ak ona.", exJa: "山へ行く道路は良くなりました。" },
+      { id: 45, tetun: "ema", ja: "人／人々", count: 75, exTetun: "Ema barak halibur iha merkadu.", exJa: "多くの人が市場に集まっています。" },
+      { id: 46, tetun: "timor-leste", ja: "東ティモール", count: 73, exTetun: "Timor-Leste nasaun ida ne'ebé furak.", exJa: "東ティモールは美しい国です。" },
+      { id: 47, tetun: "katak", ja: "〜ということ（引用・接続）", count: 73, exTetun: "Profesor dehan katak ezame aban.", exJa: "教授は試験が明日だと言いました。" },
+      { id: 48, tetun: "problema", ja: "問題", count: 71, exTetun: "La iha problema, ita bele koko fali.", exJa: "問題ありません、もう一度試せます。" },
+      { id: 49, tetun: "timór", ja: "ティモール（東ティモール）", count: 71, exTetun: "Kultura Timór riku tebes.", exJa: "ティモールの文化はとても豊かです。" },
+      { id: 50, tetun: "barak", ja: "多い／たくさんの", count: 67, exTetun: "Obrigadu barak ba ita-boot nia ajuda.", exJa: "あなたのご助力にどうもありがとうございます。" },
+      { id: 51, tetun: "bainhira", ja: "〜するとき／いつ", count: 66, exTetun: "Bainhira udan tun, rai malirin.", exJa: "雨が降るとき、涼しくなります。" },
+      { id: 52, tetun: "haree", ja: "見る", count: 65, exTetun: "Ami haree filme iha uma.", exJa: "私たちは家で映画を見ます。" },
+      { id: 53, tetun: "imi", ja: "あなたたち", count: 65, exTetun: "Imi hotu kompriende pergunta ne'e?", exJa: "あなたたちは全員この質問を理解していますか？" },
+      { id: 54, tetun: "profesor", ja: "教授／先生", count: 62, exTetun: "Profesor hanorin informátika iha UNTL.", exJa: "教授はUNTLで情報学を教えています。" },
+      { id: 55, tetun: "dehan", ja: "言う／述べる", count: 62, exTetun: "Nia dehan buat ne'e loos duni.", exJa: "彼（彼女）はそれが本当に正しいと言いました。" },
+      { id: 56, tetun: "hakarak", ja: "〜したい／望む", count: 61, exTetun: "Ha'u hakarak hemu bee malirin.", exJa: "私は冷たい水が飲みたいです。" },
+      { id: 57, tetun: "sei", ja: "〜するだろう（未来標識）", count: 61, exTetun: "Aban ami sei bá vizita kolega.", exJa: "明日、私たちは友人を訪問する予定です。" },
+      { id: 58, tetun: "husu", ja: "尋ねる／求める", count: 60, exTetun: "Estudante husu lisensa atu tama.", exJa: "学生が入室の許可を求めます。" },
+      { id: 59, tetun: "pergunta", ja: "質問", count: 60, exTetun: "Pergunta ida-ne'e difísil uitoan.", exJa: "この質問は少し難しいです。" },
+      { id: 60, tetun: "loron", ja: "日／太陽", count: 59, exTetun: "Loron ohin manas loos.", exJa: "今日は本当に暑いです。" },
+      { id: 61, tetun: "fó", ja: "与える／提供する", count: 59, exTetun: "Favor ida fó informasaun mai ha'u.", exJa: "どうぞ私に情報を教えてください。" },
+      { id: 62, tetun: "buat", ja: "こと／もの", count: 58, exTetun: "Ita aprende buat foun loron-loron.", exJa: "私たちは毎日新しいことを学びます。" },
+      { id: 63, tetun: "oke", ja: "オーケー／よし", count: 58, exTetun: "Oke, aban ita hasoru malu iha kampus.", exJa: "オーケー、明日キャンパスで会いましょう。" },
+      { id: 64, tetun: "karik", ja: "もし／〜だろうか", count: 57, exTetun: "Karik aban udan, ami la bá tasi.", exJa: "もし明日雨なら、私たちは海へ行きません。" },
+      { id: 65, tetun: "hatene", ja: "知っている", count: 57, exTetun: "Ha'u hatene ko'alia Tetun uitoan.", exJa: "私はテトゥン語を少し話すことができます。" },
+      { id: 66, tetun: "ninia", ja: "その／彼・彼女の", count: 57, exTetun: "Livro ne'e ninia folin hira?", exJa: "その本の値段はいくらですか？" },
+      { id: 67, tetun: "atuál", ja: "現在の", count: 54, exTetun: "Situasaun atuál di'ak liu tinan kotuk.", exJa: "現在の状況は昨年より良いです。" },
+      { id: 68, tetun: "kona-ba", ja: "〜について", count: 54, exTetun: "Ami ko'alia kona-ba futuru teknolojia.", exJa: "私たちは技術の未来について話しています。" },
+      { id: 69, tetun: "ohin", ja: "先ほど／今日", count: 53, exTetun: "Ohin dadeer ha'u hasoru maun José.", exJa: "今朝、私はジョゼ兄さんに会いました。" },
+      { id: 70, tetun: "hanoin", ja: "考える／思う", count: 49, exTetun: "Ha'u hanoin ideia ne'e di'ak tebes.", exJa: "私はこのアイデアがとても良いと思います。" },
+      { id: 71, tetun: "ne'ebá", ja: "そこ／あのとき", count: 49, exTetun: "Ami bá Baucau no hela iha ne'ebá.", exJa: "私たちはバウカウへ行き、そこに滞在しました。" },
+      { id: 72, tetun: "loos", ja: "正しい／本当に／とても", count: 48, exTetun: "Ita-boot nia resposta loos duni.", exJa: "あなたの答えは本当に正しいです。" },
+      { id: 73, tetun: "tan", ja: "さらに／また／なぜなら", count: 48, exTetun: "Ha'u presiza tempu tan atu estuda.", exJa: "勉強するためにさらに時間が必要です。" },
+      { id: 74, tetun: "dalan", ja: "道／道路／方法", count: 47, exTetun: "Dalan bá foho naruk no kle'uk.", exJa: "山への道は長くて曲がりくねっています。" },
+      { id: 75, tetun: "teknolojia", ja: "技術", count: 45, exTetun: "Teknolojia foun ajuda estudante sira.", exJa: "新しい技術は学生たちを助けます。" },
+      { id: 76, tetun: "ko'alia", ja: "話す／言及する", count: 45, exTetun: "Ita bele ko'alia lian Tetun iha ne'e.", exJa: "ここではテトゥン語を話すことができます。" },
+      { id: 77, tetun: "la'ós", ja: "〜ではない（名詞否定）", count: 45, exTetun: "Ida-ne'e la'ós ha'u-nia livru.", exJa: "これは私の本ではありません。" },
+      { id: 78, tetun: "seluk", ja: "他の／別の", count: 44, exTetun: "Ita iha pergunta seluk ka lae?", exJa: "他に質問はありますか？" },
+      { id: 79, tetun: "boot", ja: "大きい", count: 42, exTetun: "Dili mak sidade boot liu iha Timor.", exJa: "ディリはティモールで最も大きい都市です。" },
+      { id: 80, tetun: "informasaun", ja: "情報", count: 40, exTetun: "Informasaun ne'e útil ba ita hotu.", exJa: "この情報は私たち全員にとって有益です。" },
+      { id: 81, tetun: "kria", ja: "創る／作成する", count: 39, exTetun: "Sira kria aplikasaun foun ba edukasaun.", exJa: "彼らは教育用の新しいアプリを作りました。" },
+      { id: 82, tetun: "kuandu", ja: "〜するとき／〜の場合", count: 38, exTetun: "Kuandu ita iha tempu, mai vizita ami.", exJa: "時間があるときに、私たちを訪ねに来てください。" },
+      { id: 83, tetun: "siénsia", ja: "科学", count: 37, exTetun: "Siénsia komputadór agora dezenvolve lalais.", exJa: "コンピューター科学は今急速に発展しています。" },
+      { id: 84, tetun: "tuir", ja: "従う／参加する／〜によると", count: 37, exTetun: "Estudante barak tuir semináriu ohin.", exJa: "多くの学生が今日のセミナーに参加しました。" },
+      { id: 85, tetun: "maun", ja: "兄／お兄さん（年上男性への敬称）", count: 37, exTetun: "Maun, merkadu iha ne'ebé?", exJa: "お兄さん、市場はどこにありますか？" },
+      { id: 86, tetun: "informátika", ja: "情報学／情報工学", count: 35, exTetun: "Nia estuda informátika iha universidade.", exJa: "彼（彼女）は大学で情報学を学んでいます。" },
+      { id: 87, tetun: "futuru", ja: "未来", count: 35, exTetun: "Joven sira mak futuru Timor-Leste nian.", exJa: "若者たちこそが東ティモールの未来です。" },
+      { id: 88, tetun: "tama", ja: "入る", count: 35, exTetun: "Favor ida tama mai iha sala laran.", exJa: "どうぞ部屋の中に入ってください。" },
+      { id: 89, tetun: "liu", ja: "より〜／過ぎる／通る", count: 35, exTetun: "Obrigadu barak liu ba ita-boot.", exJa: "あなたに心より深く感謝いたします。" },
+      { id: 90, tetun: "presiza", ja: "必要とする", count: 34, exTetun: "Ita presiza dadus barak liután.", exJa: "私たちはさらに多くのデータを必要としています。" },
+      { id: 91, tetun: "importante", ja: "重要な", count: 34, exTetun: "Edukasaun importante tebes ba dezenvolvimentu.", exJa: "教育は発展にとって非常に重要です。" },
+      { id: 92, tetun: "tiha", ja: "すでに（完了標識）", count: 34, exTetun: "Nia bá tiha ona Dili.", exJa: "彼（彼女）はすでにディリへ行ってしまいました。" },
+      { id: 93, tetun: "peskiza", ja: "研究／調査", count: 34, exTetun: "Ami halo peskiza kona-ba lian Tetun.", exJa: "私たちはテトゥン語についての研究を行っています。" },
+      { id: 94, tetun: "to'o", ja: "〜まで／到達する", count: 33, exTetun: "Ami servisu husi dadeer to'o lokraik.", exJa: "私たちは朝から夕方まで働きます。" },
+      { id: 95, tetun: "hetan", ja: "得る／見つける／受ける", count: 33, exTetun: "Ita bele hetan livru ne'e iha loja.", exJa: "あなたはこの本を店で見つけることができます。" },
+      { id: 96, tetun: "nian", ja: "〜の（後置所有標識）", count: 32, exTetun: "Ida-ne'e mak povu Timor nian.", exJa: "これこそがティモール国民のものです。" },
+      { id: 97, tetun: "ha'u-nia", ja: "私の", count: 31, exTetun: "Ha'u-nia kolega servisu iha ospitál.", exJa: "私の友人は病院で働いています。" },
+      { id: 98, tetun: "kolega", ja: "仲間／同僚／友人", count: 31, exTetun: "Kolega sira ajuda malu iha aula.", exJa: "仲間たちは授業で互いに助け合います。" },
+      { id: 99, tetun: "fali", ja: "再び／戻って", count: 31, exTetun: "Aban ha'u sei mai fali iha ne'e.", exJa: "明日、私は再びここに来ます。" },
+      { id: 100, tetun: "ita-boot", ja: "あなた（敬称）", count: 31, exTetun: "Ita-boot mai husi ne'ebé?", exJa: "あなたはどちらからいらっしゃいましたか？" }
+    ];
+
+    // =========================================================================
+    // 2. SRS CONSTANTS & STATE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'tetun_srs_top100_v1';
+    // Stage progression:
+    // Stage 0 -> correct -> Stage 1 (+1 day)
+    // Stage 1 -> correct -> Stage 2 (+3 days)
+    // Stage 2 -> correct -> Stage 3 (+7 days)
+    // Stage 3 -> correct -> Stage 4 (+21 days)
+    // Stage 4 -> correct -> Stage 5 (Mastered / 上がり)
+    const STAGE_INTERVALS = [1, 3, 7, 21];
+
+    const STAGE_META = {
+      0: { label: 'ステージ0 (毎日/誤答後)', short: '毎日/1日', badgeClass: 'bg-rose-100 text-rose-800', barColor: 'bg-rose-400' },
+      1: { label: 'ステージ1 (1日後復習)', short: '1日後', badgeClass: 'bg-amber-100 text-amber-800', barColor: 'bg-amber-400' },
+      2: { label: 'ステージ2 (3日後復習)', short: '3日後', badgeClass: 'bg-yellow-100 text-yellow-800', barColor: 'bg-yellow-400' },
+      3: { label: 'ステージ3 (7日後復習)', short: '7日後', badgeClass: 'bg-sky-100 text-sky-800', barColor: 'bg-sky-500' },
+      4: { label: 'ステージ4 (21日後復習)', short: '21日後', badgeClass: 'bg-indigo-100 text-indigo-800', barColor: 'bg-indigo-500' },
+      5: { label: 'ステージ5 (上がり/習得済)', short: '上がり', badgeClass: 'bg-emerald-100 text-emerald-800', barColor: 'bg-emerald-500' }
+    };
+
+    let appState = {
+      sessionN: 10,
+      simOffsetDays: 0,
+      progress: {} // wordId -> { stage: 0..5, nextReviewDate: 'YYYY-MM-DD' | null, lastReviewed: 'YYYY-MM-DD' | null, correctCount: 0, wrongCount: 0 }
+    };
+
+    let quizSession = {
+      active: false,
+      queue: [],
+      currentIndex: 0,
+      score: 0,
+      results: [], // { word, correct, oldStage, newStage, nextDate }
+      currentQuestionObj: null,
+      answered: false
+    };
+
+    // =========================================================================
+    // 3. DATE HELPERS (Local YYYY-MM-DD)
+    // =========================================================================
+    function getTodayString(offsetDays = appState.simOffsetDays) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysToDateString(baseDateStr, daysToAdd) {
+      const [y, m, d] = baseDateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + daysToAdd);
+      const ny = dt.getFullYear();
+      const nm = String(dt.getMonth() + 1).padStart(2, '0');
+      const nd = String(dt.getDate()).padStart(2, '0');
+      return `${ny}-${nm}-${nd}`;
+    }
+
+    function formatJapaneseDate(dateStr) {
+      if (!dateStr) return '—';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+      return `${y}年${m}月${d}日 (${weekdays[dt.getDay()]})`;
+    }
+
+    function daysBetween(dateStrA, dateStrB) {
+      const [y1, m1, d1] = dateStrA.split('-').map(Number);
+      const [y2, m2, d2] = dateStrB.split('-').map(Number);
+      const t1 = new Date(y1, m1 - 1, d1).getTime();
+      const t2 = new Date(y2, m2 - 1, d2).getTime();
+      return Math.round((t2 - t1) / (1000 * 60 * 60 * 24));
+    }
+
+    // =========================================================================
+    // 4. STORAGE & INITIALIZATION
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.sessionN = parsed.sessionN || 10;
+          appState.simOffsetDays = parsed.simOffsetDays || 0;
+          appState.progress = parsed.progress || {};
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+
+      // Ensure all 100 words have an initialized record
+      VOCAB_DATA.forEach(w => {
+        if (!appState.progress[w.id]) {
+          appState.progress[w.id] = {
+            stage: 0,
+            nextReviewDate: null,
+            lastReviewed: null,
+            correctCount: 0,
+            wrongCount: 0
+          };
+        }
+      });
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // 5. SRS QUEUE BUILDER
+    // =========================================================================
+    function buildTodayQueue(limitN) {
+      const today = getTodayString();
+      const dueWords = [];
+      const unstartedWords = [];
+
+      VOCAB_DATA.forEach(word => {
+        const p = appState.progress[word.id];
+        if (p.stage >= 5) return; // Mastered ("上がり")
+
+        if (p.lastReviewed === null) {
+          unstartedWords.push(word);
+        } else if (p.nextReviewDate && p.nextReviewDate <= today) {
+          dueWords.push(word);
+        }
+      });
+
+      // Sort due words: most overdue first, then lower stage first, then frequency rank
+      dueWords.sort((a, b) => {
+        const pa = appState.progress[a.id];
+        const pb = appState.progress[b.id];
+        if (pa.nextReviewDate !== pb.nextReviewDate) {
+          return pa.nextReviewDate.localeCompare(pb.nextReviewDate);
+        }
+        if (pa.stage !== pb.stage) {
+          return pa.stage - pb.stage;
+        }
+        return a.id - b.id;
+      });
+
+      // Unstarted words are already sorted by rank (1 -> 100)
+      const selectedDue = dueWords.slice(0, limitN);
+      const remainingSlots = Math.max(0, limitN - selectedDue.length);
+      const selectedNew = unstartedWords.slice(0, remainingSlots);
+
+      return {
+        queue: [...selectedDue, ...selectedNew],
+        dueCountTotal: dueWords.length,
+        newCountTotal: unstartedWords.length,
+        selectedDueCount: selectedDue.length,
+        selectedNewCount: selectedNew.length
+      };
+    }
+
+    // =========================================================================
+    // 6. UI NAVIGATION & DASHBOARD RENDERING
+    // =========================================================================
+    function switchTab(tabName) {
+      const views = ['home', 'quiz', 'summary', 'list', 'data'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-amber-500', 'text-slate-950', 'shadow-sm');
+        btn.classList.add('text-slate-300');
+      });
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      if (activeNav) {
+        activeNav.classList.add('bg-amber-500', 'text-slate-950', 'shadow-sm');
+        activeNav.classList.remove('text-slate-300');
+      }
+
+      if (tabName === 'home') renderDashboard();
+      if (tabName === 'list') renderWordList();
+    }
+
+    function updateN(val) {
+      appState.sessionN = Math.min(10, Math.max(1, parseInt(val, 10) || 10));
+      document.getElementById('session-n-slider').value = appState.sessionN;
+      document.getElementById('session-n-display').textContent = appState.sessionN;
+      saveState();
+      updateQueuePreview();
+    }
+
+    function adjustN(delta) {
+      updateN(appState.sessionN + delta);
+    }
+
+    function updateModePreview() {
+      // Visual hook if needed
+    }
+
+    function shiftSimulatedDays(days) {
+      if (days === 0) {
+        appState.simOffsetDays = 0;
+      } else {
+        appState.simOffsetDays += days;
+      }
+      saveState();
+      renderDashboard();
+      showToast(`基準日を ${formatJapaneseDate(getTodayString())} に更新しました。`, 'info');
+    }
+
+    function updateQueuePreview() {
+      const info = buildTodayQueue(appState.sessionN);
+      const breakdownEl = document.getElementById('queue-breakdown-text');
+      const startBtn = document.getElementById('start-quiz-btn');
+
+      if (info.queue.length === 0) {
+        breakdownEl.textContent = '本日出題できる単語はありません（すべて復習待ちまたは習得完了です！）';
+        startBtn.disabled = true;
+        startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        breakdownEl.textContent = `復習対象: ${info.selectedDueCount}語 ＋ 新規単語: ${info.selectedNewCount}語 ＝ 計 ${info.queue.length}問`;
+        startBtn.disabled = false;
+        startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function renderDashboard() {
+      const today = getTodayString();
+      document.getElementById('display-today').textContent = formatJapaneseDate(today);
+      document.getElementById('sim-offset-label').textContent = `${appState.simOffsetDays}日`;
+
+      const simBadge = document.getElementById('sim-badge');
+      if (appState.simOffsetDays !== 0) {
+        simBadge.classList.remove('hidden');
+      } else {
+        simBadge.classList.add('hidden');
+      }
+
+      document.getElementById('session-n-slider').value = appState.sessionN;
+      document.getElementById('session-n-display').textContent = appState.sessionN;
+
+      // Count stages
+      let unstartedCount = 0;
+      const stageCounts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      let dueTotal = 0;
+
+      VOCAB_DATA.forEach(w => {
+        const p = appState.progress[w.id];
+        if (p.lastReviewed === null) {
+          unstartedCount++;
+        } else {
+          stageCounts[p.stage]++;
+          if (p.stage < 5 && p.nextReviewDate && p.nextReviewDate <= today) {
+            dueTotal++;
+          }
+        }
+      });
+
+      document.getElementById('stat-due-count').innerHTML = `${dueTotal}<span class="text-xs font-normal text-slate-500 ml-0.5">語</span>`;
+      document.getElementById('stat-new-count').innerHTML = `${unstartedCount}<span class="text-xs font-normal text-slate-500 ml-0.5">語</span>`;
+      document.getElementById('stat-mastered-count').innerHTML = `${stageCounts[5]}<span class="text-xs font-normal text-slate-500 ml-0.5">語</span>`;
+      document.getElementById('overall-mastery-pct').textContent = `達成率 ${stageCounts[5]}%`;
+
+      // Render stacked bar
+      const barSegments = [
+        { count: stageCounts[5], color: 'bg-emerald-500', title: '上がり(習得済)' },
+        { count: stageCounts[4], color: 'bg-indigo-500', title: '21日後復習' },
+        { count: stageCounts[3], color: 'bg-sky-500', title: '7日後復習' },
+        { count: stageCounts[2], color: 'bg-yellow-400', title: '3日後復習' },
+        { count: stageCounts[1], color: 'bg-amber-400', title: '1日後復習' },
+        { count: stageCounts[0], color: 'bg-rose-400', title: '要再学習(ステージ0)' },
+        { count: unstartedCount, color: 'bg-slate-200', title: '未学習' }
+      ];
+
+      document.getElementById('stage-progress-bar').innerHTML = barSegments.map(seg => {
+        if (seg.count === 0) return '';
+        return `<div class="${seg.color} h-full transition-all duration-500" style="width: ${seg.count}%" title="${seg.title}: ${seg.count}語"></div>`;
+      }).join('');
+
+      // Render 6 stage summary mini-cards
+      const cardsData = [
+        { label: '未学習 (新規)', count: unstartedCount, dot: 'bg-slate-300', text: 'text-slate-700' },
+        { label: 'ステージ0 (毎日)', count: stageCounts[0], dot: 'bg-rose-400', text: 'text-rose-700' },
+        { label: 'ステージ1 (1日後)', count: stageCounts[1], dot: 'bg-amber-400', text: 'text-amber-800' },
+        { label: 'ステージ2 (3日後)', count: stageCounts[2], dot: 'bg-yellow-400', text: 'text-yellow-800' },
+        { label: 'ステージ3 (7日後)', count: stageCounts[3], dot: 'bg-sky-500', text: 'text-sky-800' },
+        { label: 'ステージ4→5 (21日/完了)', count: stageCounts[4] + stageCounts[5], dot: 'bg-emerald-500', text: 'text-emerald-800' }
+      ];
+
+      document.getElementById('stage-cards-grid').innerHTML = cardsData.map(c => `
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+            <span class="w-2.5 h-2.5 rounded-full ${c.dot} shrink-0"></span>
+            <span class="truncate">${c.label}</span>
+          </div>
+          <div class="text-lg font-extrabold ${c.text} mt-1">${c.count}<span class="text-xs font-normal text-slate-400 ml-0.5">語</span></div>
+        </div>
+      `).join('');
+
+      updateQueuePreview();
+    }
+
+    // =========================================================================
+    // 7. QUIZ ENGINE & QUESTION VARIATIONS
+    // =========================================================================
+    function getSelectedMode() {
+      const checked = document.querySelector('input[name="quiz-mode"]:checked');
+      return checked ? checked.value : 'auto';
+    }
+
+    function resolveQuestionType(word, selectedMode) {
+      if (selectedMode !== 'auto') return selectedMode;
+      const p = appState.progress[word.id];
+      if (p.stage === 0) return 'tetun_to_ja';
+      if (p.stage === 1) return 'ja_to_tetun';
+      if (p.stage === 2) return 'cloze';
+      if (p.stage === 3) return 'typing';
+      // Stage 4: random mix of cloze or typing
+      return Math.random() < 0.5 ? 'cloze' : 'typing';
+    }
+
+    function createClozeSentence(word) {
+      // Escape regex special characters (including apostrophe and hyphen)
+      const escaped = word.tetun.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(^|[^a-zA-ZÀ-ÿ'-])(${escaped})(?=$|[^a-zA-ZÀ-ÿ'-])`, 'i');
+      if (regex.test(word.exTetun)) {
+        return word.exTetun.replace(regex, '$1[ ______ ]');
+      }
+      // Fallback if inflected or punctuation adjacent
+      const idx = word.exTetun.toLowerCase().indexOf(word.tetun.toLowerCase());
+      if (idx !== -1) {
+        return word.exTetun.slice(0, idx) + '[ ______ ]' + word.exTetun.slice(idx + word.tetun.length);
+      }
+      return `${word.exTetun} ([ ______ ])`;
+    }
+
+    function generateDistractors(targetWord, count = 3) {
+      const pool = VOCAB_DATA.filter(w => w.id !== targetWord.id);
+      // Shuffle pool
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, count);
+    }
+
+    function startQuizSession() {
+      const { queue } = buildTodayQueue(appState.sessionN);
+      if (queue.length === 0) {
+        showToast('現在出題可能な単語がありません。', 'info');
+        return;
+      }
+
+      quizSession = {
+        active: true,
+        queue,
+        currentIndex: 0,
+        score: 0,
+        results: [],
+        currentQuestionObj: null,
+        answered: false
+      };
+
+      // Hide nav buttons emphasis during active quiz
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-amber-500', 'text-slate-950', 'shadow-sm');
+        btn.classList.add('text-slate-300');
+      });
+
+      ['home', 'summary', 'list', 'data'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById('view-quiz').classList.remove('hidden');
+
+      renderCurrentQuestion();
+    }
+
+    function abortQuizSession() {
+      quizSession.active = false;
+      switchTab('home');
+    }
+
+    function renderCurrentQuestion() {
+      const word = quizSession.queue[quizSession.currentIndex];
+      const p = appState.progress[word.id];
+      const mode = getSelectedMode();
+      const qType = resolveQuestionType(word, mode);
+      quizSession.answered = false;
+
+      // Update top bar
+      const total = quizSession.queue.length;
+      const num = quizSession.currentIndex + 1;
+      document.getElementById('quiz-progress-label').textContent = `問題 ${num} / ${total}`;
+      document.getElementById('quiz-score-pill').textContent = `正解: ${quizSession.score}`;
+      document.getElementById('quiz-progress-bar').style.width = `${(num / total) * 100}%`;
+
+      // Update Badges
+      document.getElementById('q-rank-badge').textContent = `#${word.id} (出現数: ${word.count})`;
+      const stageBadge = document.getElementById('q-stage-badge');
+      if (p.lastReviewed === null) {
+        stageBadge.textContent = '新規単語';
+        stageBadge.className = 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold';
+      } else {
+        const meta = STAGE_META[p.stage];
+        stageBadge.textContent = meta.label;
+        stageBadge.className = `px-2.5 py-1 rounded-lg text-xs font-bold ${meta.badgeClass}`;
+      }
+
+      const typeLabels = {
+        tetun_to_ja: 'テトゥン語 → 日本語 (4択)',
+        ja_to_tetun: '日本語 → テトゥン語 (4択)',
+        cloze: '例文穴埋め (文脈4択)',
+        typing: 'スペル入力 (タイピング)'
+      };
+      document.getElementById('q-type-badge').textContent = typeLabels[qType];
+
+      // Reset Feedback & Containers
+      document.getElementById('q-feedback-panel').classList.add('hidden');
+      const choicesContainer = document.getElementById('q-choices-container');
+      const typingContainer = document.getElementById('q-typing-container');
+      const mainPrompt = document.getElementById('q-main-prompt');
+      const subPrompt = document.getElementById('q-sub-prompt');
+      const instruction = document.getElementById('q-instruction');
+
+      choicesContainer.innerHTML = '';
+      subPrompt.classList.add('hidden');
+
+      if (qType === 'typing') {
+        choicesContainer.classList.add('hidden');
+        typingContainer.classList.remove('hidden');
+        instruction.textContent = '次の日本語に対応するテトゥン語のスペルを入力してください';
+        mainPrompt.textContent = word.ja;
+        mainPrompt.className = 'text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight';
+
+        const inputEl = document.getElementById('q-typing-input');
+        inputEl.value = '';
+        inputEl.disabled = false;
+        inputEl.className = 'w-full px-4 py-3.5 text-lg font-bold text-center rounded-xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none transition';
+        document.getElementById('q-typing-submit').disabled = false;
+        document.getElementById('q-typing-submit').classList.remove('hidden');
+
+        quizSession.currentQuestionObj = { word, qType, options: [] };
+        setTimeout(() => inputEl.focus(), 50);
+        return;
+      }
+
+      // 4-Choice Variants
+      typingContainer.classList.add('hidden');
+      choicesContainer.classList.remove('hidden');
+
+      const distractors = generateDistractors(word, 3);
+      const options = [word, ...distractors];
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      quizSession.currentQuestionObj = { word, qType, options };
+
+      if (qType === 'tetun_to_ja') {
+        instruction.textContent = '次のテトゥン語の意味を選んでください';
+        mainPrompt.textContent = word.tetun;
+        mainPrompt.className = 'text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight';
+      } else if (qType === 'ja_to_tetun') {
+        instruction.textContent = '次の日本語に対応するテトゥン語を選んでください';
+        mainPrompt.textContent = word.ja;
+        mainPrompt.className = 'text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight';
+      } else if (qType === 'cloze') {
+        instruction.textContent = '空欄 [ ______ ] に入る最も適切なテトゥン語を選んでください';
+        mainPrompt.textContent = createClozeSentence(word);
+        mainPrompt.className = 'text-xl sm:text-2xl font-extrabold text-slate-900 leading-relaxed';
+        subPrompt.textContent = `和訳ヒント：${word.exJa}`;
+        subPrompt.classList.remove('hidden');
+      }
+
+      choicesContainer.innerHTML = options.map((opt, idx) => {
+        const displayLabel = qType === 'tetun_to_ja' ? opt.ja : opt.tetun;
+        return `
+          <button type="button" id="choice-btn-${idx}" onclick="handleChoiceAnswer(${idx})"
+            class="choice-btn text-left p-4 rounded-xl border-2 border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition flex items-center gap-3 group active:scale-[0.99]">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-amber-200 text-slate-600 group-hover:text-slate-900 font-bold text-xs flex items-center justify-center shrink-0 transition">
+              ${idx + 1}
+            </span>
+            <span class="font-bold text-base sm:text-lg text-slate-800">${displayLabel}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function insertChar(ch) {
+      const input = document.getElementById('q-typing-input');
+      if (input.disabled) return;
+      const start = input.selectionStart || input.value.length;
+      const end = input.selectionEnd || input.value.length;
+      input.value = input.value.slice(0, start) + ch + input.value.slice(end);
+      input.focus();
+      input.setSelectionRange(start + ch.length, start + ch.length);
+    }
+
+    function normalizeTetunSpelling(str) {
+      return str
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '') // Strip diacritics (é -> e, á -> a)
+        .replace(/[’‘'´`]/g, '')         // Forgive apostrophe variations
+        .replace(/\s+/g, ' ');
+    }
+
+    function submitTypingAnswer() {
+      if (quizSession.answered) return;
+      const inputEl = document.getElementById('q-typing-input');
+      const userVal = inputEl.value.trim();
+      if (!userVal) {
+        showToast('スペルを入力してください。', 'info');
+        inputEl.focus();
+        return;
+      }
+
+      const { word } = quizSession.currentQuestionObj;
+      const isCorrect = normalizeTetunSpelling(userVal) === normalizeTetunSpelling(word.tetun);
+
+      inputEl.disabled = true;
+      document.getElementById('q-typing-submit').classList.add('hidden');
+      if (isCorrect) {
+        inputEl.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+      } else {
+        inputEl.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+      }
+
+      finalizeQuestionResult(isCorrect);
+    }
+
+    function handleChoiceAnswer(selectedIndex) {
+      if (quizSession.answered) return;
+      const { word, options } = quizSession.currentQuestionObj;
+      const chosenWord = options[selectedIndex];
+      const isCorrect = chosenWord.id === word.id;
+
+      // Highlight buttons
+      options.forEach((opt, idx) => {
+        const btn = document.getElementById(`choice-btn-${idx}`);
+        btn.disabled = true;
+        btn.classList.remove('hover:border-amber-400', 'hover:bg-amber-50/40');
+        if (opt.id === word.id) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      finalizeQuestionResult(isCorrect);
+    }
+
+    function finalizeQuestionResult(isCorrect) {
+      quizSession.answered = true;
+      const { word } = quizSession.currentQuestionObj;
+      const p = appState.progress[word.id];
+      const today = getTodayString();
+      const oldStage = p.stage;
+
+      let newStage = 0;
+      let nextDate = null;
+      let scheduleMsg = '';
+
+      if (isCorrect) {
+        quizSession.score++;
+        document.getElementById('quiz-score-pill').textContent = `正解: ${quizSession.score}`;
+        p.correctCount++;
+
+        if (oldStage < 4) {
+          newStage = oldStage + 1;
+          const intervalDays = STAGE_INTERVALS[oldStage]; // 1, 3, 7, or 21
+          nextDate = addDaysToDateString(today, intervalDays);
+          scheduleMsg = `ステージ${newStage}へ進みました（次回復習: ${intervalDays}日後 / ${formatJapaneseDate(nextDate)}）`;
+        } else {
+          // Stage 4 -> Stage 5 (Mastered / 上がり!)
+          newStage = 5;
+          nextDate = null;
+          scheduleMsg = `🎊 21日後のテストに正解！この単語は「上がり（習得完了）」です！`;
+        }
+      } else {
+        p.wrongCount++;
+        newStage = 0;
+        nextDate = addDaysToDateString(today, 1); // Due tomorrow (and every day until answered right)
+        scheduleMsg = `ステージ0（1日後復習）に戻ります（次回復習: 明日 / ${formatJapaneseDate(nextDate)}）`;
+      }
+
+      p.stage = newStage;
+      p.lastReviewed = today;
+      p.nextReviewDate = nextDate;
+      saveState();
+
+      quizSession.results.push({
+        word,
+        correct: isCorrect,
+        oldStage,
+        newStage,
+        nextDate
+      });
+
+      // Render Feedback Panel
+      const fbPanel = document.getElementById('q-feedback-panel');
+      const fbTitle = document.getElementById('fb-status-title');
+      const fbSchedule = document.getElementById('fb-schedule-msg');
+
+      fbPanel.classList.remove('hidden', 'bg-emerald-50/80', 'border-emerald-300', 'bg-rose-50/80', 'border-rose-300');
+      if (isCorrect) {
+        fbPanel.classList.add('bg-emerald-50/80', 'border-emerald-300');
+        fbTitle.innerHTML = `<span class="text-emerald-600">✔ 正解！</span>`;
+        fbSchedule.className = 'text-xs sm:text-sm font-bold text-emerald-800 mt-1';
+      } else {
+        fbPanel.classList.add('bg-rose-50/80', 'border-rose-300');
+        fbTitle.innerHTML = `<span class="text-rose-600">✘ 不正解…</span>`;
+        fbSchedule.className = 'text-xs sm:text-sm font-bold text-rose-800 mt-1';
+      }
+
+      fbSchedule.textContent = scheduleMsg;
+      document.getElementById('fb-tetun-word').textContent = word.tetun;
+      document.getElementById('fb-ja-meaning').textContent = word.ja;
+      document.getElementById('fb-ex-tetun').textContent = word.exTetun;
+      document.getElementById('fb-ex-ja').textContent = word.exJa;
+
+      const nextBtn = document.getElementById('q-next-btn');
+      if (quizSession.currentIndex + 1 >= quizSession.queue.length) {
+        nextBtn.innerHTML = `<span>結果まとめを見る</span><span>🏁</span>`;
+      } else {
+        nextBtn.innerHTML = `<span>次の問題へ (Enter)</span><span>→</span>`;
+      }
+    }
+
+    function nextQuestion() {
+      if (quizSession.currentIndex + 1 < quizSession.queue.length) {
+        quizSession.currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        finishQuizSession();
+      }
+    }
+
+    function finishQuizSession() {
+      quizSession.active = false;
+      document.getElementById('view-quiz').classList.add('hidden');
+      document.getElementById('view-summary').classList.remove('hidden');
+
+      const total = quizSession.results.length;
+      const correct = quizSession.score;
+      const wrong = total - correct;
+
+      document.getElementById('sum-total').textContent = total;
+      document.getElementById('sum-correct').textContent = correct;
+      document.getElementById('sum-wrong').textContent = wrong;
+
+      document.getElementById('sum-results-list').innerHTML = quizSession.results.map(r => {
+        const badge = r.correct
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">正解</span>`
+          : `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-xs font-bold">誤答</span>`;
+        const nextText = r.newStage === 5
+          ? `<span class="text-emerald-700 font-bold">上がり(習得完了)</span>`
+          : `次回: ${r.nextDate} (ステージ${r.newStage})`;
+
+        return `
+          <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
+            <div class="flex items-center gap-2.5">
+              ${badge}
+              <span class="font-extrabold text-slate-900">${r.word.tetun}</span>
+              <span class="text-xs text-slate-500">${r.word.ja}</span>
+            </div>
+            <div class="text-xs text-slate-600 font-medium">${nextText}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Check if more questions remain today
+      const remaining = buildTodayQueue(appState.sessionN).queue.length;
+      const contBtn = document.getElementById('sum-continue-btn');
+      if (remaining > 0) {
+        contBtn.classList.remove('hidden');
+      } else {
+        contBtn.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 8. WEB SPEECH API PRONUNCIATION HELPER
+    // =========================================================================
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('お使いのブラウザは音声読み上げに対応していません。', 'info');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      // Portuguese or Indonesian voices approximate Tetun phonetics closely
+      const preferredVoice = voices.find(v => v.lang.startsWith('pt')) ||
+                             voices.find(v => v.lang.startsWith('id')) ||
+                             voices.find(v => v.lang.startsWith('es'));
+      if (preferredVoice) {
+        utter.voice = preferredVoice;
+        utter.lang = preferredVoice.lang;
+      } else {
+        utter.lang = 'pt-PT';
+      }
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentWord() {
+      if (!quizSession.currentQuestionObj) return;
+      speakText(quizSession.currentQuestionObj.word.tetun);
+    }
+
+    function speakExampleSentence() {
+      if (!quizSession.currentQuestionObj) return;
+      speakText(quizSession.currentQuestionObj.word.exTetun);
+    }
+
+    // =========================================================================
+    // 9. ALL 100 WORDS LIST RENDERING & MANUAL STAGE CONTROL
+    // =========================================================================
+    function renderWordList() {
+      const search = (document.getElementById('list-search').value || '').trim().toLowerCase();
+      const filter = document.getElementById('list-stage-filter').value;
+      const today = getTodayString();
+
+      const filtered = VOCAB_DATA.filter(w => {
+        const p = appState.progress[w.id];
+        const matchText = !search ||
+          w.tetun.toLowerCase().includes(search) ||
+          w.ja.toLowerCase().includes(search);
+        if (!matchText) return false;
+
+        if (filter === 'all') return true;
+        if (filter === 'unstarted') return p.lastReviewed === null;
+        if (filter === 'due') return p.lastReviewed !== null && p.stage < 5 && p.nextReviewDate <= today;
+        if (filter === 's0') return p.lastReviewed !== null && p.stage === 0;
+        if (filter === 's1') return p.stage === 1;
+        if (filter === 's2') return p.stage === 2;
+        if (filter === 's3') return p.stage === 3;
+        if (filter === 's4') return p.stage === 4;
+        if (filter === 's5') return p.stage === 5;
+        return true;
+      });
+
+      const tbody = document.getElementById('word-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm">条件に一致する単語がありません。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(w => {
+        const p = appState.progress[w.id];
+        let statusHtml = '';
+        if (p.lastReviewed === null) {
+          statusHtml = `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-bold">未学習</span>`;
+        } else {
+          const meta = STAGE_META[p.stage];
+          const isDue = p.stage < 5 && p.nextReviewDate && p.nextReviewDate <= today;
+          statusHtml = `
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold ${meta.badgeClass}">${meta.short}</span>
+            ${isDue ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">復習対象</span>` : ''}
+          `;
+        }
+
+        const nextDateDisplay = p.stage === 5 ? '完了' : (p.nextReviewDate || '未定');
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3 px-3 font-mono text-xs text-slate-500">#${w.id}</td>
+            <td class="py-3 px-3 font-extrabold text-slate-900">
+              <div class="flex items-center gap-1.5">
+                <span>${w.tetun}</span>
+                <button onclick="speakText('${w.tetun.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-amber-600 text-xs" title="発音">🔊</button>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-slate-700 font-medium">${w.ja}</td>
+            <td class="py-3 px-3 text-slate-500 text-xs hidden md:table-cell">${w.count}</td>
+            <td class="py-3 px-3">${statusHtml}</td>
+            <td class="py-3 px-3 text-xs text-slate-600 font-mono hidden sm:table-cell">${nextDateDisplay}</td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="resetSingleWord(${w.id})" class="text-xs text-slate-400 hover:text-rose-600 font-semibold px-2 py-1 rounded hover:bg-rose-50 transition" title="この単語を未学習に戻す">
+                リセット
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetSingleWord(wordId) {
+      appState.progress[wordId] = {
+        stage: 0,
+        nextReviewDate: null,
+        lastReviewed: null,
+        correctCount: 0,
+        wrongCount: 0
+      };
+      saveState();
+      renderWordList();
+      showToast(`単語 #${wordId} を未学習状態にリセットしました。`, 'info');
+    }
+
+    // =========================================================================
+    // 10. DATA BACKUP, EXPORT & IMPORT
+    // =========================================================================
+    function exportProgressJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'Tetun Top 100 SRS',
+        state: appState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tetun_srs_backup_${getTodayString(0)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('バックアップJSONファイルをダウンロードしました。', 'success');
+    }
+
+    function copyProgressJSON() {
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        app: 'Tetun Top 100 SRS',
+        state: appState
+      });
+      const textarea = document.createElement('textarea');
+      textarea.value = payload;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('バックアップデータをクリップボードにコピーしました。', 'success');
+      } catch (err) {
+        showToast('コピーに失敗しました。ファイルダウンロードをご利用ください。', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function importProgressJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedState = parsed.state || parsed;
+          if (!importedState || !importedState.progress) {
+            throw new Error('Invalid format');
+          }
+          appState.sessionN = importedState.sessionN || 10;
+          appState.simOffsetDays = importedState.simOffsetDays || 0;
+          VOCAB_DATA.forEach(w => {
+            if (importedState.progress[w.id]) {
+              appState.progress[w.id] = importedState.progress[w.id];
+            }
+          });
+          saveState();
+          renderDashboard();
+          showToast('バックアップから学習データを復元しました！', 'success');
+        } catch (err) {
+          showToast('ファイルの読み込みに失敗しました。正しいJSONファイルか確認してください。', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportProgressCSV() {
+      const headers = ['順位', 'テトゥン語', '日本語訳', '出現数', 'ステージ', '次回出題日', '最終学習日', '正解回数', '誤答回数'];
+      const rows = VOCAB_DATA.map(w => {
+        const p = appState.progress[w.id];
+        const stageLabel = p.lastReviewed === null ? '未学習' : STAGE_META[p.stage].label;
+        return [
+          w.id,
+          `"${w.tetun.replace(/"/g, '""')}"`,
+          `"${w.ja.replace(/"/g, '""')}"`,
+          w.count,
+          `"${stageLabel}"`,
+          p.nextReviewDate || '',
+          p.lastReviewed || '',
+          p.correctCount,
+          p.wrongCount
+        ].join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tetun_srs_report_${getTodayString(0)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSVレポートをダウンロードしました。', 'success');
+    }
+
+    function requestResetAll() {
+      const wrapper = document.getElementById('reset-confirm-wrapper');
+      wrapper.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-rose-700">本当に初期化しますか？</span>
+          <button onclick="executeResetAll()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">はい、削除する</button>
+          <button onclick="cancelResetAll()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">キャンセル</button>
+        </div>
+      `;
+    }
+
+    function cancelResetAll() {
+      const wrapper = document.getElementById('reset-confirm-wrapper');
+      wrapper.innerHTML = `
+        <button onclick="requestResetAll()" class="px-4 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold transition">
+          全データをリセット
+        </button>
+      `;
+    }
+
+    function executeResetAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = { sessionN: 10, simOffsetDays: 0, progress: {} };
+      loadState();
+      cancelResetAll();
+      renderDashboard();
+      showToast('すべての学習データを初期化しました。', 'info');
+    }
+
+    // =========================================================================
+    // 11. TOAST NOTIFICATION & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium fade-in ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!quizSession.active) return;
+
+      if (quizSession.answered) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          nextQuestion();
+        }
+        return;
+      }
+
+      const { qType } = quizSession.currentQuestionObj || {};
+      if (qType === 'typing') {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitTypingAnswer();
+        }
+      } else {
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          const idx = parseInt(e.key, 10) - 1;
+          handleChoiceAnswer(idx);
+        }
+      }
+    });
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderDashboard();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    });
+  </script>
+</body>
+</html>
